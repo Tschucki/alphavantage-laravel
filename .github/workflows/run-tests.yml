@@ -17,16 +17,31 @@ jobs:
       fail-fast: true
       matrix:
         os: [ubuntu-latest, windows-latest]
-        php: [8.3, 8.2]
-        laravel: [11.*, 10.*]
+        php: [8.5, 8.4, 8.3, 8.2]
+        laravel: [13.*, 12.*, 11.*, 10.*]
         stability: [prefer-lowest, prefer-stable]
         include:
+          - laravel: 13.*
+            testbench: 11.*
+            carbon: ^3.8.4
+          - laravel: 12.*
+            testbench: 10.*
+            carbon: ^3.8.4
           - laravel: 11.*
             testbench: 9.*
             carbon: ^2.63
           - laravel: 10.*
             testbench: 8.*
             carbon: ^2.63
+        exclude:
+          - laravel: 13.*
+            php: 8.2
+          - laravel: 11.*
+            php: 8.5
+          - laravel: 10.*
+            php: 8.5
+          - laravel: 10.*
+            php: 8.4
 
     name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.stability }} - ${{ matrix.os }}
 
@@ -45,6 +60,14 @@ jobs:
         run: |
           echo "::add-matcher::${{ runner.tool_cache }}/php.json"
           echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+
+      # Laravel 10 and 11 are end of life, so every release has open security advisories that Composer refuses to install.
+      - name: Allow end-of-life Laravel versions
+        if: matrix.laravel == '10.*' || matrix.laravel == '11.*'
+        shell: bash
+        run: |
+          composer remove --dev roave/security-advisories --no-update --no-interaction
+          echo "COMPOSER_NO_BLOCKING=1" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: |

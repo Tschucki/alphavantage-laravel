@@ -18,6 +18,15 @@ use Tschucki\Alphavantage\Facades\Alphavantage;
 Alphavantage::timeSeries()->daily('IBM');
 ```
 
+## Requirements
+
+| Laravel | PHP       |
+|---------|-----------|
+| 13.x    | 8.3 - 8.5 |
+| 12.x    | 8.2 - 8.5 |
+| 11.x    | 8.2 - 8.4 |
+| 10.x    | 8.2 - 8.3 |
+
 ## Installation
 
 You can install the package via composer:
